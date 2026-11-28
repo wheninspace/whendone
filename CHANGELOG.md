@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased]
+
+**No more false format-drift alarm at the start of Workflow runs (Claude Code 2.1.331).** The
+engine now opens every Workflow journal with a `{"type":"launched"}` line. The journal reader
+counted it as an unrecognised line, so the first few lines of every run read as format drift:
+WhenDone reported that phase tracking had stopped when it hadn't, used up the job's one drift
+notice, and a 1-agent workflow stayed in that state to the end, with no actual time and no
+calibration row for its phase.
+
+- The `launched` line is skipped and not counted. Only this known run-level line is exempt; any
+  other unrecognised journal line still counts toward drift.
+- Found by a compatibility audit against current Claude Code transcripts; checked by replaying
+  every prefix of the three real journals on disk.
+
 ## [0.8.5] — 2026-11-28
 
 **Agent completions are observed again (issue #1).** The tailer only recognised a

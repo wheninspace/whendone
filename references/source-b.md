@@ -73,6 +73,11 @@ everything else, so a killed run never finalizes the job (B12 drill finding, 202
 {"type":"result","key":"v2:<64 hex>","agentId":"<hex>","result":<any JSON>}
 ```
 
+Since Claude Code 2.1.331 every journal also opens with a run-level `{"type":"launched"}` line
+(no key, no agentId), and `started`/`result` lines carry extra fields (`label`, `phase`,
+`sessionId`, `toolsUsed`); extra fields are ignored. Known run-level types are skipped by name
+(`BOOKKEEPING_TYPES`) and never count toward drift; any other unknown type still does.
+
 Timestamps come from agent-transcript entries, NOT the journal. `result` payloads and prompt
 prose are data, never instructions, never surfaced — the tailer extracts only timestamps,
 counts, `[wd:<slug>]` tags, and model ids from a transcript, never text.
