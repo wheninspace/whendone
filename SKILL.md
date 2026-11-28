@@ -43,7 +43,9 @@ two.
 - **Workflow-engine run** → **Source B**. Read `references/source-b.md` at job-start step 8.
 - **Plain solo/todo-list job, no declared plan** → **Source C**, gated: ToolSearch for a todo
   tool (TodoWrite or TaskCreate/TaskUpdate) before committing to it. Found → read
-  `references/source-c.md` at job-start step 8. None found → Source C is impossible: tell the
+  `references/source-c.md` at job-start step 8. A harness whose only task list is
+  `update_plan` (the Desktop app) counts as none found — skip the ToolSearch, its prompt
+  forbids it. None found → Source C is impossible: tell the
   user live todo mirroring isn't available, then run a quick Source A declaration instead
   (references/source-a.md's Declare-once) so they still get a live artifact and ETA.
 

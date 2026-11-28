@@ -43,7 +43,8 @@ user asks otherwise), and `group` on parallel-group members.
 **In the SAME turn, create the todo list: one item per declared task, item text EXACTLY the
 task `name`** (TodoWrite: item `content`; harnesses with TaskCreate/TaskUpdate instead: one
 TaskCreate per task, its `subject` — the tailer observes both). If ToolSearch finds no todo tool
-at all, say so once in chat — "This harness has no todo list I can mirror, so I'll record task
+at all — or the harness's only task list is `update_plan` (the Desktop app; the tailer can't
+read it, and its prompt forbids searching for other todo tools) — say so once in chat — "This harness has no todo list I can mirror, so I'll record task
 starts and closes in a small marker file — same live artifact and ETA as usual." — and write
 markers directly: create
 `.claude/whendone-closes.jsonl` FRESH at declare time (same gitignore + write-target
