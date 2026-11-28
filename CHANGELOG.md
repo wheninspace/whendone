@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.7] — 2026-11-28
 
 **Long sessions keep their live tracking.** Transcripts over 50 MB were treated as
 pathological, which switched off live progress and token counts for the rest of the job. A
