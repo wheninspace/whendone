@@ -154,10 +154,11 @@ step in that file.
 
 Use the PushNotification tool if available. Missing → degrade SILENTLY: no error output, just
 the notification-status line in the artifact. Moments: job done, stop completed, ETA slip
-(once), a stale/stalled task. **NOTE: mobile push is delivered ONLY if Remote
-Control is active and push is enabled in `/config`** — the tool answers "requested" even when
-nothing reaches the phone. Write honest, best-effort status ("via Remote Control" when active,
-otherwise "uncertain delivery").
+(once), a stale/stalled task. **NOTE: the phone gets the push ONLY while Remote Control is
+connected** (otherwise it's a desktop notification only); the tool answers "Mobile push
+requested." even when nothing reaches the phone, and "not sent" when the user is at the
+screen — expected, never a failure, never retried. Write honest, best-effort status ("via
+Remote Control" when active, otherwise "uncertain delivery").
 
 ## Invariants (re-read after any compaction notice, along with the state file)
 
