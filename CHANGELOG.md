@@ -1,5 +1,20 @@
 # Changelog
 
+## [Unreleased]
+
+**Skill instructions brought in line with current Claude Code (2.1.331 Desktop).** These are
+documentation-only follow-ups from the 2026-11-28 compatibility audit; no script changed.
+
+- The Desktop app's Code tab has offered only `update_plan` as its task list since 2.1.308.
+  WhenDone can't read it, and the app's prompt forbids searching for TodoWrite or TaskCreate.
+  Source detection now treats that as "no todo tool": Source A records closes with the marker
+  file, and Source C is unavailable there.
+- Artifact publishes use `icon: "timer"` on the first publish instead of the deprecated
+  `favicon`.
+- The notification note matches the current PushNotification tool: the phone gets the push
+  only while Remote Control is connected, and a "not sent" answer while the user is at the
+  screen is expected. The `/config` pointer is gone.
+
 ## [0.8.6] — 2026-11-28
 
 **No more false format-drift alarm at the start of Workflow runs (Claude Code 2.1.331).** The
