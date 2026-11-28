@@ -31,6 +31,8 @@ AID_RE = re.compile(r"^[a-z0-9]{8,64}$")
 TAG_RE = re.compile(r"\[wd:([a-z0-9][a-z0-9-]{0,31})\]")
 DRIFT_RATIO = 0.2
 TAG_SCAN_CHARS = 400
+TAG_SCAN_LINES = 8          # leading transcript lines searched for the tagged prompt
+HARNESS_FRAME_RE = re.compile(r"\[Workflow harness\b([^\]\n]{0,80})\]")
 
 
 def _under(path, root):
@@ -153,31 +155,62 @@ def _first_text(content):
     return ""
 
 
+def _tag_window(text):
+    """The part of a `user` entry's text that may carry the agent() prompt's
+    leading tag, capped at TAG_SCAN_CHARS; "" when the entry can't carry it.
+    Since CC 2.1.314 the engine wraps entries in a one-line harness frame
+    ("[Workflow harness — <label>] ...:\\n" + indented body): only the
+    `computed task` frame holds the script's prompt, and its cap counts from
+    the body. Any other frame (e.g. `user request`, which relays the session
+    user's own prose to every agent) is skipped. Unframed text: the legacy
+    layout, scanned from its start."""
+    m = HARNESS_FRAME_RE.match(text)
+    if m is None:
+        return text[:TAG_SCAN_CHARS]
+    if "computed task" not in m.group(1):
+        return ""
+    nl = text.find("\n", m.end())
+    return "" if nl < 0 else text[nl + 1:nl + 1 + TAG_SCAN_CHARS]
+
+
 def agent_first(path, root=None):
-    """(started_iso|None, tag|None) from the transcript's FIRST entry: its
-    timestamp, plus a [wd:<slug>] match within the first TAG_SCAN_CHARS chars of
-    its message text. Only the slug leaves this function — prose never does.
-    If `root` is given, the resolved path must stay inside it (defense-in-depth;
-    see `_under`)."""
+    """(started_iso|None, tag|None): the FIRST entry's timestamp (≈ agent start),
+    plus a [wd:<slug>] match from the first `user` entry within the leading
+    TAG_SCAN_LINES lines whose tag window (`_tag_window`) carries one. Bounded
+    read; malformed lines are skipped for the tag, but an unparseable first line
+    yields (None, None) as before. Only the slug leaves this function — prose
+    never does. If `root` is given, the resolved path must stay inside it
+    (defense-in-depth; see `_under`)."""
     if root is not None and not _under(path, root):
         return None, None
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
-            line = f.readline(2_000_000)
+            lines = [f.readline(2_000_000) for _ in range(TAG_SCAN_LINES)]
     except OSError:
         return None, None
-    try:
-        e = json.loads(line)
-    except json.JSONDecodeError:
-        return None, None
-    if not isinstance(e, dict):
-        return None, None
-    ts = token_usage.parse_ts(e.get("timestamp"))
-    msg = e.get("message")
-    content = msg.get("content") if isinstance(msg, dict) else None
-    text = _first_text(content)[:TAG_SCAN_CHARS]
-    m = TAG_RE.search(text)
-    return (ts.isoformat() if ts else None), (m.group(1) if m else None)
+    ts, tag = None, None
+    for i, line in enumerate(lines):
+        if not line:
+            break
+        try:
+            e = json.loads(line)
+        except json.JSONDecodeError:
+            e = None
+        if not isinstance(e, dict):
+            if i == 0:
+                return None, None
+            continue
+        if i == 0:
+            ts = token_usage.parse_ts(e.get("timestamp"))
+        if e.get("type") != "user":
+            continue
+        msg = e.get("message")
+        content = msg.get("content") if isinstance(msg, dict) else None
+        m = TAG_RE.search(_tag_window(_first_text(content)))
+        if m:
+            tag = m.group(1)
+            break
+    return (ts.isoformat() if ts else None), tag
 
 
 def agent_last_ts(path, root=None):
