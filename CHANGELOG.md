@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.5] — 2026-11-28
 
 **Agent completions are observed again (issue #1).** The tailer only recognised a
 `<task-notification>` delivered as a `type:"user"` entry. Every notification is also written
