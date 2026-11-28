@@ -2,8 +2,16 @@
 
 ## [Unreleased]
 
+**Long sessions keep their live tracking.** Transcripts over 50 MB were treated as
+pathological, which switched off live progress and token counts for the rest of the job. A
+real 2.1.331 Desktop session already reached 45.7 MB, partly because of the new `api-request*`
+entries.
+
+- The per-file byte cap is now 200 MB. A full read of a 45.7 MB transcript takes about 0.14 s,
+  so the old cap saved little. The 200,000-line cap is unchanged.
+
 **Skill instructions brought in line with current Claude Code (2.1.331 Desktop).** These are
-documentation-only follow-ups from the 2026-11-28 compatibility audit; no script changed.
+documentation-only follow-ups from the 2026-11-28 compatibility audit.
 
 - The Desktop app's Code tab has offered only `update_plan` as its task list since 2.1.308.
   WhenDone can't read it, and the app's prompt forbids searching for TodoWrite or TaskCreate.
