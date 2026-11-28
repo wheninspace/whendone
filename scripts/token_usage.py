@@ -40,7 +40,7 @@ totals alone), affected task entries get `"overlap": true` so the artifact can s
 combined figure for the group instead of misleadingly-precise per-task numbers. A
 still-running task (finishedAt is null) uses "now" as its window's end for this check only.
 
-Input-size bound (N3): a single transcript file over MAX_TRANSCRIPT_BYTES (50 MB) or
+Input-size bound (N3): a single transcript file over MAX_TRANSCRIPT_BYTES (200 MB) or
 MAX_TRANSCRIPT_LINES (200,000) is treated as pathological/hostile and the whole result
 degrades to {"available": false} rather than parsing it into memory — consistent with every
 other failure mode below; token display must never block the job.
@@ -60,7 +60,7 @@ BUCKETS = ("output", "freshInput", "cacheRead")
 
 # N3: per-file input-size bound. Either cap being exceeded degrades the whole result to
 # {"available": false} — see docstring above.
-MAX_TRANSCRIPT_BYTES = 50_000_000
+MAX_TRANSCRIPT_BYTES = 200_000_000
 MAX_TRANSCRIPT_LINES = 200_000
 
 

@@ -453,7 +453,7 @@ class MainOnlyAuthorityTest(unittest.TestCase):
         env = self._env([todo_entry(T0, [item("Alpha", "in_progress")])], [])
         try:
             big = os.path.join(env.projects, "proj", "sidA", "subagents", "agent-big.jsonl")
-            with open(big, "wb") as f:          # sparse: the cap is 50 MB — never
+            with open(big, "wb") as f:          # sparse: the cap is 200 MB — never
                 f.seek(tp.token_usage.MAX_TRANSCRIPT_BYTES)   # write that for real
                 f.write(b"x")
             mains, subs = tp.transcript_files(env.state(), env.projects)

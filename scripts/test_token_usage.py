@@ -318,6 +318,21 @@ class TestTokenUsage(unittest.TestCase):
             tu.MAX_TRANSCRIPT_BYTES = orig_bytes
         self.assertEqual(res, {"available": False, "reason": "transcript exceeds size cap"})
 
+    def test_cap_admits_long_desktop_sessions(self):
+        # 2026-11-28 audit: a real 2.1.331 Desktop transcript reached 45.7 MB in 7,280 lines
+        # (api-request* entries ~19 % of bytes in the large ones). The byte cap must leave
+        # room for such sessions: 200 MB, owner-approved.
+        self.assertEqual(tu.MAX_TRANSCRIPT_BYTES, 200_000_000)
+
+    def test_transcript_past_old_50mb_cap_still_parses(self):
+        with open(self.transcript, "r+b") as f:  # sparse NUL tail: ~60 MB, never written for real
+            f.seek(60_000_000)
+            f.write(b"\n")
+        self.assertGreater(os.path.getsize(self.transcript), 50_000_000)
+        res = tu.summarize(self.state, projects_dir=os.path.join(self.td.name, "projects"))
+        self.assertTrue(res["available"])
+        self.assertEqual(res["job"]["output"], 500)
+
     def test_oversized_transcript_by_line_count_degrades_to_unavailable(self):
         orig_lines = tu.MAX_TRANSCRIPT_LINES
         tu.MAX_TRANSCRIPT_LINES = 2  # our fixture file has more than 2 lines
