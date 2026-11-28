@@ -54,6 +54,52 @@ class ParseJournalTest(unittest.TestCase):
             self.assertEqual(agents[AID2], {"started": True, "result": False})
             self.assertFalse(wj.drifted(stats))
 
+    # 2.1.331 shapes (probe runs wf_574db7ce-beb / wf_bce5c916-f00, 2026-11-28):
+    # line 0 is {"type":"launched"} with no key/agentId; started gains label/phase,
+    # result gains sessionId/toolsUsed/remoteControlDeviceReport.
+    J_LAUNCHED = {"type": "launched"}
+    J_STARTED_2_1_331 = dict(J_STARTED, label="scan:a.txt", phase="Scan")
+    J_RESULT_2_1_331 = dict(J_RESULT, sessionId="fa4e497b-c0c9-4a0a-9bc3-0a8921441128",
+                            toolsUsed=["Read"], remoteControlDeviceReport=False)
+
+    def test_launched_line_is_not_counted(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "journal.jsonl")
+            # the start of every 2.1.331 run: before the fix this read as 50 % bad
+            write_lines(p, [self.J_LAUNCHED, self.J_STARTED_2_1_331])
+            agents, stats = wj.parse_journal(p)
+            self.assertEqual(stats, {"total": 1, "bad": 0})
+            self.assertEqual(agents[AID1], {"started": True, "result": False})
+            self.assertFalse(wj.drifted(stats))
+
+    def test_one_agent_run_2_1_331_does_not_drift(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "journal.jsonl")
+            write_lines(p, [self.J_LAUNCHED, self.J_STARTED_2_1_331,
+                            self.J_RESULT_2_1_331])
+            agents, stats = wj.parse_journal(p)
+            self.assertEqual(stats, {"total": 2, "bad": 0})
+            self.assertEqual(agents[AID1], {"started": True, "result": True})
+            self.assertFalse(wj.drifted(stats))
+
+    def test_launched_only_journal_is_empty_not_drifted(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "journal.jsonl")
+            write_lines(p, [self.J_LAUNCHED])
+            agents, stats = wj.parse_journal(p)
+            self.assertEqual((agents, stats), ({}, {"total": 0, "bad": 0}))
+            self.assertFalse(wj.drifted(stats))
+
+    def test_unknown_agentless_type_still_drifts(self):
+        # only the known `launched` line is exempt: an unknown line type stays bad,
+        # so a real schema change (e.g. agentId dropped everywhere) is still caught
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "journal.jsonl")
+            write_lines(p, [{"type": "begin"}, {"type": "begin"}])
+            agents, stats = wj.parse_journal(p)
+            self.assertEqual(stats, {"total": 2, "bad": 2})
+            self.assertTrue(wj.drifted(stats))
+
     def test_result_payload_never_inspected(self):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "journal.jsonl")

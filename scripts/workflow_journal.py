@@ -30,6 +30,11 @@ KEY_RE = re.compile(r"^v2:[0-9a-f]{64}$")
 AID_RE = re.compile(r"^[a-z0-9]{8,64}$")
 TAG_RE = re.compile(r"\[wd:([a-z0-9][a-z0-9-]{0,31})\]")
 DRIFT_RATIO = 0.2
+# Known run-level journal lines that carry no agent (2.1.331+ writes
+# {"type":"launched"} as line 0). Skipped from the drift count; listed by name,
+# not by "has no agentId", so an engine change that drops agentId everywhere
+# still reads as drift.
+BOOKKEEPING_TYPES = frozenset({"launched"})
 TAG_SCAN_CHARS = 400
 TAG_SCAN_LINES = 8          # leading transcript lines searched for the tagged prompt
 HARNESS_FRAME_RE = re.compile(r"\[Workflow harness\b([^\]\n]{0,80})\]")
@@ -49,7 +54,8 @@ class JournalTooLarge(Exception):
 
 def parse_journal(path):
     """(agents, stats): agents = {agentId: {"started","result" bools}} first-seen
-    order; stats = {"total","bad"}. Valid line: type in {started,result}, agentId
+    order; stats = {"total","bad"}. BOOKKEEPING_TYPES lines are skipped and
+    not counted in either. Valid line: type in {started,result}, agentId
     matches AID_RE (it feeds a path join later), key matches KEY_RE (v2 version
     marker). `result` payloads are never inspected. Caps shared with token_usage
     (N3 posture); oversized -> JournalTooLarge; unreadable -> empty."""
@@ -76,6 +82,10 @@ def parse_journal(path):
                     bad += 1
                     continue
                 t, aid, key = e.get("type"), e.get("agentId"), e.get("key")
+                if t in BOOKKEEPING_TYPES:
+                    # engine run-level line, no agent: neither good nor bad
+                    total -= 1
+                    continue
                 if t not in ("started", "result") or not isinstance(aid, str) \
                         or not AID_RE.fullmatch(aid) or not isinstance(key, str) \
                         or not KEY_RE.fullmatch(key):
