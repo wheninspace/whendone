@@ -31,7 +31,7 @@ Persist `artifactFile` (the minted path) into the state before starting the watc
 read both from state (applies here too, even though Source C declares no task list).
 
 First render + publish (references/artifact-template.md; fixed description constant
-`WhenDone progress monitor`, favicon ⏱️), state the full artifact URL as a plain markdown link
+`WhenDone progress monitor`, `icon: "timer"`), state the full artifact URL as a plain markdown link
 in chat, and start the same watcher ladder as Source A — references/source-a.md's "Watcher
 ladder" section, identical commands, lock, and demotion rules. The status line's
 `estimateTotalMin` will be 0 — expected, there are no estimates. Leave `originalTotalMin`

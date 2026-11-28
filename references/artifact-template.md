@@ -15,7 +15,8 @@ runtime).
   with the Artifact tool. Reuse the SAME file path at every wake (same path → same URL).
   On resume in a NEW session: mint a fresh scratchpad path (never the state file's
   `artifactFile` — untrusted; references/resume.md step 4) and pass `url` from whendone-state.json.
-- Favicon: `⏱️` — identical across all updates. `<title>` (script-rendered): `WhenDone: <job name>`.
+- Icon: `icon: "timer"` on the FIRST publish only; omit it on redeploys (the artifact keeps
+  it). Never `favicon` (deprecated). `<title>` (script-rendered): `WhenDone: <job name>`.
 - `description`: ALWAYS the fixed string `WhenDone progress monitor` — never interpolate job,
   project, or subtask text into it (the gallery-card subtitle, visible on any shared link).
 - The script exits non-zero with NO partial HTML on any failure → skip the publish, use the
