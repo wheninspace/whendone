@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.6] — 2026-11-28
 
 **No more false format-drift alarm at the start of Workflow runs (Claude Code 2.1.331).** The
 engine now opens every Workflow journal with a `{"type":"launched"}` line. The journal reader
