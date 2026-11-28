@@ -879,6 +879,17 @@ def observe_b(state, args):
                 slot["models"].add(info["model"])
         else:
             slot["inflight"] += 1
+    # Tag-layout drift: agents have finished, the job declares tagged phases,
+    # yet not one agent carries a [wd:] tag. Either the transcript layout moved
+    # the tag out of agent_first()'s reach (as CC 2.1.314 did) or the script
+    # never tagged its prompts — both mean no phase attribution, so take the
+    # drift path (event once, no calibration rows) instead of failing silently.
+    if (not meta["drift"] and meta["done"] > 0
+            and meta["unattributed"] == meta["started"]
+            and any(isinstance(t, dict) and t.get("wdTag")
+                    for t in state.get("tasks", []))):
+        meta["drift"] = True
+        meta["driftReason"] = "no agent carries a [wd:] tag"
     if mtimes:
         meta["lastActivity"] = datetime.fromtimestamp(max(mtimes)).astimezone()
     return per_tag, meta
@@ -909,6 +920,8 @@ def sync_cycle_b(state_path, state, now, args, out):
             state["wfDriftNotified"] = True
             write_state(state_path, state)
             ev = {"event": "journal-format-drift"}
+            if meta.get("driftReason"):
+                ev["reason"] = meta["driftReason"]
             out.append(ev); emit(ev)
         just_done = []
         all_done_now = False

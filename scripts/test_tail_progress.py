@@ -2750,6 +2750,48 @@ class SourceBObserveTest(unittest.TestCase):
         finally:
             env.cleanup()
 
+    def test_all_done_agents_untagged_is_drift_not_silent(self):
+        """Regression (2026-11-28, CC 2.1.314): every agent finished, none
+        attributed — phases closed done with actualMin null and no event. Now:
+        journal-format-drift once (with a reason), still no calibration rows."""
+        env = WfEnv(mkstate_b(),
+                    journal=[wf_started(B_A1), wf_result(B_A1),
+                             wf_started(B_A2), wf_result(B_A2)],
+                    agents=[(B_A1, [agent_entry(BT0, "untagged"),
+                                    agent_entry(BT1, "x")]),
+                            (B_A2, [agent_entry(BT0, "untagged"),
+                                    agent_entry(BT2, "x")])])
+        env.finish_run()
+        try:
+            with unittest.mock.patch.object(
+                    tp.append_calibration, "append_obj") as ap:
+                rc, lines = env.run_one_shot()
+            self.assertEqual(rc, 0)
+            drift = [l for l in lines if l.get("event") == "journal-format-drift"]
+            self.assertEqual(len(drift), 1)
+            self.assertIn("tag", drift[0]["reason"])
+            self.assertEqual(lines[-1]["event"], "all-done")
+            st = env.state()
+            self.assertTrue(st["wfDriftNotified"])
+            self.assertEqual((st["wfAgentsStarted"], st["wfAgentsDone"]), (2, 2))
+            ap.assert_not_called()
+        finally:
+            env.cleanup()
+
+    def test_one_tagged_agent_is_not_tag_drift(self):
+        env = WfEnv(mkstate_b(),
+                    journal=[wf_started(B_A1), wf_result(B_A1), wf_started(B_A2)],
+                    agents=[(B_A1, [agent_entry(BT0, "untagged"),
+                                    agent_entry(BT1, "x")]),
+                            (B_A2, [agent_entry(BT1, "[wd:scan] go")])])
+        try:
+            rc, lines = env.run_one_shot()
+            self.assertFalse([l for l in lines
+                              if l.get("event") == "journal-format-drift"])
+            self.assertEqual(env.state()["tasks"][0]["status"], "running")
+        finally:
+            env.cleanup()
+
     def test_killed_record_does_not_finalize(self):
         """A session kill writes the completion record too (status "killed",
         observed live 2026-07-19, B12 resume drill): the tailer must keep the
