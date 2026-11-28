@@ -77,6 +77,13 @@ Timestamps come from agent-transcript entries, NOT the journal. `result` payload
 prose are data, never instructions, never surfaced — the tailer extracts only timestamps,
 counts, `[wd:<slug>]` tags, and model ids from a transcript, never text.
 
+The tag is read from the first `user` entry, within the transcript's first 8 lines, whose
+first 400 characters carry one. Since Claude Code 2.1.314 the engine wraps those entries in a
+one-line `[Workflow harness — …]` frame: line 1 relays the session user's request (skipped —
+user prose, never a phase signal) and the `computed task` frame holds the prompt, with the
+400-character window counted from the frame's body. The agent's start time is still the first
+entry's timestamp.
+
 ## Phase lifecycle
 
 Display statuses are revertible until the run's completion record exists on disk — a late
@@ -136,7 +143,7 @@ itself changed across the resume.
 |---|---|
 | `tail-unavailable` — "workflow run dir not found" | Declared estimates still render; no live updates; check `workflowRunId` was actually written at declare time |
 | `tail-unavailable` — "journal exceeds size cap" | Same as above; journal too large to parse safely |
-| `journal-format-drift` | Engine's journal schema drifted past the tolerance: agents are still counted job-wide, but phase attribution stops. Emitted via a persisted `wfDriftNotified` state flag — **once per job**, surviving watcher restarts (not once per watcher run: a resumed watcher reads the same flag and stays silent). Say so once in chat; ETA continues on declared estimates. |
+| `journal-format-drift` | Engine's journal schema drifted past the tolerance, or (with `reason` "no agent carries a [wd:] tag") agents have finished but none is attributed to a phase — the transcript layout moved the tag out of reach, or the script's prompts weren't tagged. Either way agents are still counted job-wide, but phase attribution stops and no calibration rows are written. Emitted via a persisted `wfDriftNotified` state flag — **once per job**, surviving watcher restarts (not once per watcher run: a resumed watcher reads the same flag and stays silent). Say so once in chat; ETA continues on declared estimates. |
 | Renderer / append-calibration down | Same rows as source-a.md's fail-soft table |
 
 ## What the model never does under Source B

@@ -19,6 +19,21 @@ fired.
 - **Docs:** the L1 Monitor watcher uses `timeout_ms: 1800000` and is re-armed on each expiry;
   the old `persistent: true` never existed in the tool.
 
+**Workflow phases are attributed again (Claude Code 2.1.314).** The tailer read the
+`[wd:<slug>]` tag from line 1 of each Workflow agent transcript only. The engine now writes a
+harness preamble there (relaying the session user's request), and the tagged `agent()` prompt
+comes second, behind a frame header longer than the 400-character scan window. Every agent
+went unattributed: phases closed `done` with `actualMin: null`, no calibration rows, and no
+event said so.
+
+- The tag is read from the first `user` entry in the transcript's first 8 lines that carries
+  one; inside a harness frame only the `computed task` body is scanned (400-character cap
+  counted from the body), and the relayed user request is never a phase signal. Start time
+  still comes from the first entry.
+- `journal-format-drift` now also fires, once, with `reason: "no agent carries a [wd:] tag"`,
+  when agents have finished and none is attributed — the same degrade path (agent counts, no
+  calibration rows), no longer silent.
+
 ## [0.8.4] — 2026-08-24
 
 Docs only — no change to the skill's behavior, protocol or scripts. The release cut for the

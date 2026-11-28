@@ -158,7 +158,7 @@ these lines are the watcher's wake signals and the model's only per-boundary inp
 | `idle` (Source A only) | `idleMin`, `nextTask` | Mark the next todo `in_progress`, or explain the gap in chat — the orchestration line is accruing. |
 | `stop-requested` | — | `.claude/STOP` exists: finish the current subtask, then run SKILL.md's Stop procedure. Emitted once per watcher run. |
 | `no-op` | `reason` | Nothing — status no longer `running` (stop/pause in progress). |
-| `journal-format-drift` | — | Source B only: journal schema drifted; tailing degrades to agent counts (see source-b.md). |
+| `journal-format-drift` | `reason` (only for tag drift) | Source B only: journal schema drifted, or finished agents carry no `[wd:]` tag; tailing degrades to agent counts (see source-b.md). |
 | `unsupported-source` | `source` | Unknown `source` value (not `a`/`b`/`c`); fall back to the chat table. |
 | `ownership-lost` | `expected` | Another session replaced the job — stop touching state/log/artifact. |
 | `already-running` | `reason` | A live tailer already owns the lock — don't start a second. |

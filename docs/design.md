@@ -384,7 +384,8 @@ format exposes, so it's also the only thing the drift detector can key on
 (`scripts/workflow_journal.py`'s `KEY_RE`). `agentId` is 17 lowercase hex characters in every
 sampled line (the parser's `AID_RE` deliberately accepts a wider `[a-z0-9]{8,64}` band, so a
 future engine change to agentId length doesn't itself count as drift). Every agent transcript's
-first entry carries the `[wd:<slug>]` tag verbatim in its message content, and a completion record
+first entry carried the `[wd:<slug>]` tag verbatim in its message content (true then; Claude Code
+2.1.314 moved it to the 2nd `user` entry behind a harness frame — see `references/source-b.md`), and a completion record
 (`<session-dir>/workflows/<runId>.json`) appears only at run end — its existence is the
 deterministic all-done signal the finalize pass waits for.
 
